@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Safe CTG - Bienvenido</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+<div class="background-overlay">
+    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80" class="bg-img" alt="Seguridad">
+</div>
+
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h2>Bienvenido a Safe CTG</h2>
+        <form id="loginForm">
+            <label>Usuario</label>
+            <input type="text" name="usuario" required>
+            <label>Contraseña</label>
+            <input type="password" name="contrasena" required>
+            <div class="btn-group">
+                <button type="submit" class="btn">Ingresar</button>
+                <button type="button" class="btn" id="showRegister">Registrarse</button>
+            </div>
+        </form>
+
+        <form id="registerForm" class="hidden">
+            <label>Nuevo Usuario</label>
+            <input type="text" name="newUsuario" required>
+            <label>Correo</label>
+            <input type="email" name="newCorreo" required>
+            <label>Contraseña</label>
+            <input type="password" name="newContrasena" required>
+            <label>Rol</label>
+            <select name="newRol" required>
+                <option value="">Selecciona</option>
+                <option value="admin">Administrador</option>
+                <option value="ciudadano">Ciudadano</option>
+                <option value="oficial">Oficial</option>
+            </select>
+            <div class="btn-group">
+                <button type="submit" class="btn">Registrarse</button>
+                <button type="button" class="btn" id="showLogin">Volver</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const showRegister = document.getElementById('showRegister');
+    const showLogin = document.getElementById('showLogin');
+
+    // Cambiar entre login y registro
+    showRegister.onclick = () => {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+    };
+    showLogin.onclick = () => {
+        registerForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+    };
+
+    // LOGIN
+    loginForm.onsubmit = async (e) => {
+        e.preventDefault();
+
+        const nombre = loginForm.usuario.value.trim();
+        const contrasena = loginForm.contrasena.value.trim();
+
+        try {
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, contrasena })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                // Guardar usuario en localStorage
+                localStorage.setItem('usuario', JSON.stringify(data));
+
+                alert(`✅ Bienvenido ${data.nombre}`);
+                window.location.href = '/panel';
+            } else {
+                alert('❌ ' + (data || 'Credenciales incorrectas'));
+            }
+        } catch (err) {
+            alert('⚠️ Error de conexión con el servidor.');
+            console.error(err);
+        }
+    };
+
+    // REGISTRO
+    registerForm.onsubmit = async (e) => {
+        e.preventDefault();
+
+        const nuevo = {
+            nombre: registerForm.newUsuario.value.trim(),
+            correo: registerForm.newCorreo.value.trim(),
+            contrasena: registerForm.newContrasena.value.trim(),
+            rol: registerForm.newRol.value
+        };
+
+        try {
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(nuevo)
+            });
+
+            const text = await res.text();
+            if (res.ok) {
+                alert('✅ Usuario registrado correctamente');
+                showLogin.click();
+            } else {
+                alert('❌ ' + text);
+            }
+        } catch (err) {
+            alert('⚠️ Error de conexión con el servidor.');
+            console.error(err);
+        }
+    };
+</script>
+</body>
+</html>

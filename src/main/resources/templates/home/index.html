@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Safe CTG - Panel Principal</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+<div class="main-container">
+    <header class="header">
+        <div class="logo-title">
+            <img src="https://img.icons8.com/fluency/48/000000/security-checked.png" alt="Safe CTG" class="logo">
+            <h1>Safe CTG</h1>
+        </div>
+        <button class="logout-btn">
+            <span class="material-icons" style="vertical-align:middle;">logout</span> Cerrar sesión
+        </button>
+    </header>
+
+    <nav class="nav-menu" id="menu"></nav>
+
+    <section id="form-section" class="form-section"></section>
+
+    <footer class="footer">
+        <p>&copy; 2025 Safe CTG. Todos los derechos reservados.</p>
+    </footer>
+</div>
+
+<script>
+    const usuario = JSON.parse(localStorage.getItem('usuario'));
+    const menu = document.getElementById('menu');
+
+    if (!usuario) {
+        alert('Debes iniciar sesión primero');
+        window.location.href = '/';
+    } else {
+        const rol = usuario.rol.toLowerCase();
+        let botones = '';
+
+        if (rol === 'ciudadano') {
+            botones += `
+
+                 <button onclick="openForm('personaAfectada')">Registrar Persona Afectada</button>
+
+                <button onclick="openForm('IncidenteForm')">
+                    <span class="material-icons">report</span> Incidente de Seguridad
+                </button>
+                <button onclick="openForm('SolicitudAsistenciaForm')">
+                    <span class="material-icons">help</span> Solicitud de Asistencia
+                </button>`;
+        }
+
+        if (rol === 'oficial') {
+            botones += `
+                <button onclick="openForm('CasoVulnerabilidadForm')">
+                    <span class="material-icons">warning</span> Casos de Vulnerabilidad
+                </button>
+                <button onclick="openForm('ListadoForm')">
+                    <span class="material-icons">list</span> Listados Completos
+                </button>`;
+        }
+
+        if (rol === 'admin') {
+            botones += `
+                <button onclick="openForm('PersonaAfectadaForm')">
+                    <span class="material-icons">person</span> Persona Afectada
+                </button>
+                <button onclick="openForm('IncidenteForm')">
+                    <span class="material-icons">report</span> Incidente de Seguridad
+                </button>
+                <button onclick="openForm('CasoVulnerabilidadForm')">
+                    <span class="material-icons">warning</span> Caso de Vulnerabilidad
+                </button>
+                <button onclick="openForm('SolicitudAsistenciaForm')">
+                    <span class="material-icons">help</span> Solicitud de Asistencia
+                </button>
+                <button onclick="openForm('ListadoForm')">
+                    <span class="material-icons">list</span> Listados Completos
+                </button>`;
+        }
+
+        menu.innerHTML = botones;
+    }
+
+    async function openForm(section) {
+        const formSection = document.getElementById('form-section');
+        formSection.innerHTML = `<p style="text-align:center;">Cargando ${section}...</p>`;
+
+        let url = '';
+
+        // Según el nombre del formulario, definimos qué endpoint del backend llamar
+        switch (section) {
+            case 'personaAfectada':
+            case 'PersonaAfectadaForm':
+                url = '/personaAfectadas'; // controlador PersonaAfectadaController
+                break;
+            case 'IncidenteForm':
+                url = '/incidentes'; // ejemplo
+                break;
+            case 'SolicitudAsistenciaForm':
+                url = '/solicitudes';
+                break;
+            case 'CasoVulnerabilidadForm':
+                url = '/casos';
+                break;
+            case 'ListadoForm':
+                url = '/listado';
+                break;
+            default:
+                formSection.innerHTML = `<p>Formulario no encontrado: ${section}</p>`;
+                return;
+        }
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error('Error al cargar el formulario');
+            }
+
+            // Insertar el HTML del formulario dentro del panel
+            const html = await response.text();
+            formSection.innerHTML = html;
+        } catch (error) {
+            formSection.innerHTML = `<p style="color:red;">❌ No se pudo cargar el formulario (${error.message})</p>`;
+        }
+    }
+
+    document.querySelector('.logout-btn').onclick = function() {
+        localStorage.removeItem('usuario');
+        window.location.href = '/';
+    };
+</script>
+<script src="/js/app.js"></script>
+</body>
+</html>
